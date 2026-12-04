@@ -1,0 +1,20 @@
+package-as: Paceline
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# CurseForge relations (project slugs). No comments behind the slugs.
+optional-dependencies:
+  - restedxp-guide
+  - syncline
+  - sideline
+
+ignore:
+  - README.md
+  - tests
+  - tools
+  - docs
+  - .gitignore
+  - .github
+  - media/icon-400.png
