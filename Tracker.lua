@@ -153,7 +153,12 @@ function Tracker.Tick(t)
     if not run then return end
     local dt = lastTick and (t - lastTick) or 0
     lastTick = t
-    Tracker.CheckGuide()
+    -- a broken guide check must not stop the clock; the error is still reported
+    local ok, err = pcall(Tracker.CheckGuide)
+    if not ok then
+        local handler = _G.geterrorhandler and _G.geterrorhandler()
+        if handler then pcall(handler, err) end
+    end
     if not Tracker.Paused() and dt > 0 then S.AddTime(run, math.min(dt, MAX_STEP)) end
 end
 

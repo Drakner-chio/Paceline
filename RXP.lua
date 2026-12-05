@@ -22,7 +22,10 @@ end
 
 function R.StepIndex()
     local rxp = R.Get()
-    local step = rxp and tonumber(ns.Call(rxp.GetGuideProgress))
+    -- GetGuideProgress returns more than the step: keep only the first value
+    -- (tonumber's second argument is the number base)
+    local step = rxp and ns.Call(rxp.GetGuideProgress)
+    step = tonumber(step)
     if not step then
         local cdata = _G.RXPCData
         step = type(cdata) == "table" and tonumber(cdata.currentStep) or nil

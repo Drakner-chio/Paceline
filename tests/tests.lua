@@ -23,7 +23,8 @@ end
 -- A fake RestedXP with one loaded guide; guide(group, name, steps) switches it.
 local function fakeRXP()
     local rxp = { step = 1 }
-    function rxp.GetGuideProgress() return rxp.step end
+    -- like RestedXP: more than one return value
+    function rxp.GetGuideProgress() return rxp.step, 300, "x" end
     function rxp.guide(group, name, steps)
         local list = {}
         for i = 1, steps do list[i] = {} end

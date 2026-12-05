@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta2 – 2026-12-05
+
+- **Fehler behoben:** `RXP.lua:25: bad argument #2 (base out of range)` bei jedem Tick. RestedXP liefert beim Schritt mehr als einen Wert zurück; Paceline nahm den zweiten als Zahlenbasis. Dadurch lief die Uhr in beta1 gar nicht.
+- Ein Fehler in der Guide-Erkennung hält die Uhr nicht mehr an (der Fehler wird trotzdem gemeldet).
+
 ## 0.1.0 – 2026-12-04
 
 Erste Version.
