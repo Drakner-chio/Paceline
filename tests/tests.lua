@@ -207,8 +207,13 @@ test("ghost modes in the tracker", function()
     local mine = ns.Tracker.Run()
     ns.db.runs.old = { id = "old", char = "Alt", started = "2026-11-01 10:00",
         segs = { { key = "x", time = 30, done = true } }, levels = {} }
+    ns.db.runs.friend = { id = "friend", char = "Freund", started = "2026-10-01 10:00", imported = true,
+        segs = { { key = "x", time = 20, done = true }, { key = "y", time = 5, done = true } }, levels = {} }
     local g, kind = ns.Tracker.Ghost()
-    eq(kind, "best"); eq(#g.segs, 1)
+    eq(kind, "best"); eq(#g.segs, 1); eq(g.segs[1].time, 30, "own runs only")
+    ns.db.ghost = "top"
+    g, kind = ns.Tracker.Ghost()
+    eq(kind, "top"); eq(#g.segs, 2); eq(ns.Splits.Seg(g, "x").time, 20)
     ns.db.ghost = "last"
     g, kind = ns.Tracker.Ghost()
     eq(kind, "last"); eq(g.id, "old")
@@ -303,6 +308,97 @@ test("window and widget render without errors", function()
     tick(ns, 5)
     ns.UI.Show("live"); ns.UI.Show("runs"); ns.UI.Show("group")
     ns.Widget.Render()
+end)
+
+test("data for the Foreverline app: account, meta, segment details", function()
+    local api = { VERSION = 1 }
+    function api.Register() return true end
+    function api.MyGuide() return { id = "forever/x#1", group = "G", name = "A" } end
+    local rxp = fakeRXP()
+    rxp.guide("G", "A", 10)
+    local ns = boot({ RXP = rxp, SynclineAPI = api })
+    local run = ns.Tracker.Run()
+    assert(type(ns.db.account) == "string" and #ns.db.account == 8, "account id")
+    eq(ns.db.format, 1); eq(ns.db.locale, "deDE")
+    eq(run.account, ns.db.account); eq(run.faction, "Horde"); eq(run.race, "Orc"); eq(run.game, "1.60.1")
+    eq(run.startedAt, STUB.clock)
+    tick(ns, 3)
+    local seg = run.segs[1]
+    eq(seg.key, "forever/x#1"); eq(seg.gid, "forever/x#1"); eq(seg.rxp, "G\\A"); eq(seg.at, STUB.clock)
+    rxp.step = 10; tick(ns, 1)
+    STUB.clock = STUB.clock + 60
+    rxp.guide("G", "B", 10); tick(ns, 1)
+    eq(seg.done, true); eq(seg.doneAt, STUB.clock)
+    eq(run.segs[2].gid, nil); eq(run.segs[2].key, "G\\B")
+end)
+
+test("old runs get the account, imported ones don't", function()
+    local db = { runs = { a = { id = "a", segs = {}, levels = {} }, b = { id = "b", imported = true, segs = {}, levels = {} } } }
+    local ns = boot({ RXP = fakeRXP() }, { db = db, char = {} })
+    eq(ns.db.runs.a.account, ns.db.account); eq(ns.db.runs.b.account, nil)
+end)
+
+test("private runs", function()
+    local ns = boot({ RXP = fakeRXP() })
+    local run = ns.Tracker.Run()
+    eq(ns.Tracker.SetPrivate(run.id, true), true); eq(run.private, true)
+    eq(ns.Tracker.SetPrivate(run.id, false), true); eq(run.private, nil)
+    ns.db.runs.imp = { id = "imp", imported = true, segs = {}, levels = {} }
+    eq(ns.Tracker.SetPrivate("imp", true), false)
+end)
+
+test("export carries faction, race, finished and locale", function()
+    local ns = boot()
+    local S = ns.Splits
+    local run = S.NewRun({ id = "r", char = "A", level = 1 })
+    run.faction, run.race = "Horde", "Troll"
+    S.Enter(run, "k", "K", 5); S.AddTime(run, 10)
+    S.Finish(run, "x", 5)
+    local back = ns.Share.Import(ns.Share.Export(run))
+    eq(back.faction, "Horde"); eq(back.race, "Troll"); eq(back.complete, true); eq(back.locale, "deDE")
+    eq(run.finishedAt, 5)
+    -- a string from 0.1 (11 fields) still imports
+    local old = "PCL1^B^R^MAGE^1^5^100^50^2026^2:40^k~K~5~100~50~1~"
+    local r2 = ns.Share.Import(old)
+    assert(r2, "old format"); eq(r2.faction, nil); eq(r2.segs[1].time, 100)
+end)
+
+test("Foreverline data: loaded at login, replaced next time, ghost kept", function()
+    local ns0 = boot()
+    local S = ns0.Splits
+    local function runText(char, t)
+        local r = S.NewRun({ id = "x", char = char, level = 1, date = "2026-12-0" .. t })
+        S.Enter(r, "k", "K", 5); S.AddTime(r, t * 100); S.Step(r, 5); S.Leave(r)
+        return ns0.Share.Export(r)
+    end
+    local data = { version = 1, generated = 123, paceline = { ghosts = {
+        { run = runText("Speedy", 1), board = "Durotar", rank = 1, player = "Speedy" },
+        runText("Second", 2),
+        "garbage",
+    } } }
+    local ns = boot({ RXP = fakeRXP(), ForeverlineData = data })
+    local fl = {}
+    for _, run in pairs(ns.db.runs) do if run.imported == "foreverline" then fl[#fl + 1] = run end end
+    eq(#fl, 2)
+    eq(ns.db.hubGenerated, 123)
+    local speedy
+    for _, r in ipairs(fl) do if r.char == "Speedy" then speedy = r end end
+    eq(speedy.rank, 1); eq(speedy.board, "Durotar")
+    ns.db.ghost = speedy.id
+    -- next login with new data: old Foreverline runs go, the ghost follows Speedy's run
+    data.paceline.ghosts = { { run = runText("Speedy", 1), board = "Durotar", rank = 2 } }
+    local saved = { db = ns.db, char = ns.char }
+    local ns2 = boot({ RXP = fakeRXP(), ForeverlineData = data }, saved)
+    local n = 0
+    for _, run in pairs(ns2.db.runs) do if run.imported == "foreverline" then n = n + 1 end end
+    eq(n, 1)
+    eq(ns2.db.runs[ns2.db.ghost].char, "Speedy"); eq(ns2.db.runs[ns2.db.ghost].rank, 2)
+    -- Foreverline runs count only for "best incl. imported"
+    local g = ns2.Tracker.Ghost()
+    eq(ns2.Splits.Seg(g, "k") ~= nil, true)
+    ns2.db.ghost = "best"
+    g = ns2.Tracker.Ghost()
+    eq(ns2.Splits.Seg(g, "k"), nil)
 end)
 
 print(string.format("%d passed, %d failed", passed, failures))

@@ -26,6 +26,7 @@ local function readXP()
 end
 
 local function now() return ns.Num(ns.Call(_G.GetTime)) or 0 end
+local function epoch() return ns.Num(ns.Call(_G.time)) end
 
 local function today()
     local d = ns.Call(_G.date, "%Y-%m-%d %H:%M")
@@ -37,6 +38,14 @@ local function me()
     local realm = ns.Str(ns.Call(_G.GetRealmName)) or ""
     local _, class = ns.Call(_G.UnitClass, "player")
     return name, realm, ns.Str(class)
+end
+
+-- faction and race as English tokens ("Horde", "Orc"), the game build
+local function meta()
+    local faction = ns.Str((ns.Call(_G.UnitFactionGroup, "player")))
+    local _, race = ns.Call(_G.UnitRace, "player")
+    local build = ns.Str((ns.Call(_G.GetBuildInfo)))
+    return faction, ns.Str(race), build
 end
 
 ---------------------------------------------------------------------------
@@ -64,11 +73,15 @@ end
 
 function Tracker.StartNew()
     local old = Tracker.Run()
-    if old and not old.finished then S.Finish(old, today()) end
+    if old and not old.finished then S.Finish(old, today(), epoch()) end
     local name, realm, class = me()
     local x = readXP()
     local run = S.NewRun({ id = newId(name, realm), char = name, realm = realm, class = class,
                            level = x.level, date = today() })
+    run.account = ns.db.account
+    run.faction, run.race, run.game = meta()
+    run.addon = ns.version
+    run.startedAt = epoch()
     ns.db.runs[run.id] = run
     ns.char.run = run.id
     ns.char.paused = nil
@@ -86,8 +99,17 @@ function Tracker.Delete(id)
     return true
 end
 
-function Tracker.AddImported(run, from)
-    local id = "import-" .. tostring(run.char or "?") .. "-" .. (ns.Num(ns.Call(_G.time)) or 0)
+-- Keep a run out of foreverline.de (or let it go there again).
+function Tracker.SetPrivate(id, private)
+    local run = id and ns.db.runs[id]
+    if not run or run.imported then return false end
+    run.private = private and true or nil
+    changed("runs")
+    return true
+end
+
+function Tracker.AddImported(run, from, prefix)
+    local id = (prefix or "import") .. "-" .. tostring(run.char or "?") .. "-" .. (epoch() or 0)
     while ns.db.runs[id] do id = id .. "x" end
     run.id = id
     run.imported = from or true
@@ -104,6 +126,7 @@ function Tracker.Ghost()
     local mode = ns.Opt("ghost")
     local exceptId = run and run.id
     if mode == "last" then return S.LastGhost(Tracker.Runs(), exceptId), "last" end
+    if mode == "top" then return S.BestGhost(Tracker.Runs(), exceptId, true), "top" end
     if mode ~= "best" and ns.db.runs[mode] and mode ~= exceptId then return ns.db.runs[mode], "run" end
     return S.BestGhost(Tracker.Runs(), exceptId), "best"
 end
@@ -137,7 +160,7 @@ function Tracker.CheckGuide()
     if not run or run.finished then return end
     local st = ns.RXP.State()
     if not st or st.detour then return end
-    local left = S.Enter(run, st.key, st.label, st.total)
+    local left = S.Enter(run, st.key, st.label, st.total, { gid = st.gid, rxp = st.rxp }, epoch())
     S.Step(run, st.step)
     if left then
         changed("split", left)
@@ -175,7 +198,7 @@ function Tracker.OnXP()
         end
         local maxLevel = ns.Num(ns.Call(_G.GetMaxPlayerLevel))
         if maxLevel and x.level >= maxLevel then
-            S.Finish(run, today())
+            S.Finish(run, today(), epoch())
             changed("finished", run)
         end
     end
@@ -189,6 +212,8 @@ function Tracker.Init()
     local run = Tracker.Run()
     if not run then run = Tracker.StartNew() end
     run.level = math.max(run.level or 0, last.level or 0)
+    if not run.faction then run.faction, run.race, run.game = meta() end
+    if ns.Hub then ns.Hub.Load() end
     return run
 end
 

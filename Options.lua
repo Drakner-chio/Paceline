@@ -146,6 +146,7 @@ function O.Build(panel)
     add(L.OPT_LOCK, L.OPT_LOCK_HELP, "widgetLocked", ns.Widget.Update)
     add(L.OPT_AFK, L.OPT_AFK_HELP, "pauseAfk")
     add(L.OPT_ANNOUNCE, L.OPT_ANNOUNCE_HELP, "announceSplits")
+    add(L.OPT_SHARE, L.OPT_SHARE_HELP, "share")
     add(L.OPT_OWNLOOK, L.OPT_OWNLOOK_HELP, "ownLook", function()
         ns.db.look = ns.db.ownLook and "own" or "auto"
         ns.UI.Restyle()

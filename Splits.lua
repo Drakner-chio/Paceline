@@ -8,7 +8,10 @@ local _, ns = ...
 --   time   = active seconds in this run,
 --   xp     = XP earned,
 --   open   = key of the segment the clock runs in (nil: none),
---   segs   = { { key, label, total, time, xp, step, done, marks = { [step] = seconds into the segment } }, ... },
+--   segs   = { { key, label, total, time, xp, step, done, marks = { [step] = seconds into the segment },
+--               gid, rxp, at, doneAt }, ... },
+--            gid: Syncline's guide id (same in every language), rxp: "group\name" in the
+--            client's language, at/doneAt: Unix time of first entry / when done
 --   levels = { [level] = run.time when reached },
 --   finished = date text or nil, imported = sender name or nil,
 -- }
@@ -48,23 +51,31 @@ local function finishedEnough(seg)
     return (seg.step or 0) >= seg.total - 1
 end
 
-function S.Leave(run)
+function S.Leave(run, epoch)
     local s = S.Open(run)
-    if s and finishedEnough(s) then s.done = true end
+    if s and finishedEnough(s) then
+        if not s.done then s.doneAt = epoch end
+        s.done = true
+    end
     run.open = nil
     return s
 end
 
 -- Switches the clock to the guide `key`. Returns the segment just left (a
 -- split) when that changed something.
-function S.Enter(run, key, label, total)
+-- extra: { gid, rxp } (optional), epoch: Unix time (optional).
+function S.Enter(run, key, label, total, extra, epoch)
     if not key then return nil end
     local left
-    if run.open ~= key then left = S.Leave(run) end
+    if run.open ~= key then left = S.Leave(run, epoch) end
     local seg = S.Seg(run, key)
     if not seg then
-        seg = { key = key, label = label, total = total, time = 0, xp = 0, step = 0, marks = {} }
+        seg = { key = key, label = label, total = total, time = 0, xp = 0, step = 0, marks = {}, at = epoch }
         run.segs[#run.segs + 1] = seg
+    end
+    if extra then
+        seg.gid = extra.gid or seg.gid
+        seg.rxp = extra.rxp or seg.rxp
     end
     if label then seg.label = label end
     if total and total > 0 then seg.total = total end
@@ -102,9 +113,10 @@ function S.Level(run, level)
     if run.levels[level] == nil then run.levels[level] = run.time end
 end
 
-function S.Finish(run, date)
-    S.Leave(run)
+function S.Finish(run, date, epoch)
+    S.Leave(run, epoch)
     run.finished = date or true
+    run.finishedAt = epoch
 end
 
 -- XP gained between two readings of (level, xp, xpMax). One level up in
@@ -132,12 +144,13 @@ end
 -- A ghost is anything shaped like a run (segs with key/time/marks).
 
 -- Best segments over `runs` (a list), skipping `exceptId`: per guide the
--- fastest finished segment.
-function S.BestGhost(runs, exceptId)
+-- fastest finished segment. Imported runs (friends, foreverline.de) only
+-- with `withImported`.
+function S.BestGhost(runs, exceptId, withImported)
     local ghost = { segs = {}, best = true }
     local index = {}
     for _, run in ipairs(runs) do
-        if run.id ~= exceptId then
+        if run.id ~= exceptId and (withImported or not run.imported) then
             for _, s in ipairs(run.segs or {}) do
                 if s.done and s.time and s.time > 0 then
                     local have = index[s.key]

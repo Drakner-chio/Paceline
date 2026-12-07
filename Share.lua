@@ -1,7 +1,8 @@
 local _, ns = ...
 
 -- A run as one line of text, to hand on as a ghost (copy & paste).
---   PCL1^char^realm^class^startLevel^level^time^xp^started^levels^segs
+--   PCL1^char^realm^class^startLevel^level^time^xp^started^levels^segs[^faction^race^finished^locale]
+--   (the last four came with 0.2; older versions ignore them, missing ones stay empty)
 --   levels: "level:time,level:time"
 --   segs:   seg;seg  with seg = key~label~total~time~xp~done~marks
 --   marks:  "step:time,step:time" (at most MAX_MARKS, evenly picked)
@@ -66,7 +67,8 @@ function Share.Export(run)
     end
     return table.concat({ HEAD, esc(run.char), esc(run.realm), esc(run.class), int(run.startLevel),
         int(run.level), int(run.time), int(run.xp), esc(run.started), table.concat(levels, ","),
-        table.concat(segs, ";") }, "^")
+        table.concat(segs, ";"), esc(run.faction), esc(run.race), run.finished and "1" or "0",
+        esc(run.locale or (ns.db and ns.db.locale)) }, "^")
 end
 
 local function pairsList(text)
@@ -91,6 +93,9 @@ function Share.Import(text)
         time = tonumber(f[7]) or 0, xp = tonumber(f[8]) or 0, started = unesc(f[9]),
         levels = pairsList(f[10]), segs = {}, imported = true, finished = true,
     }
+    local function opt(i) local v = f[i] and unesc(f[i]); return v ~= "" and v or nil end
+    run.faction, run.race, run.locale = opt(12), opt(13), opt(15)
+    run.complete = f[14] == "1" or nil
     for _, segText in ipairs(split(f[11], ";")) do
         local p = split(segText, "~")
         if #p >= 6 and p[1] ~= "" then

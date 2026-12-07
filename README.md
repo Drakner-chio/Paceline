@@ -12,9 +12,11 @@ Optional: **RestedXP Guides** (ohne werden nur Stufen gemessen), **Syncline** (a
 
 **Live** – alle Guides des Runs mit Zeit, Abstand pro Guide und aufsummiert; neue Bestzeiten in Gold. Darunter die Zeit pro Stufe. Innerhalb eines Guides vergleicht Paceline Schritt für Schritt (wann der Ghost denselben Schritt erreicht hat).
 
-**Ghost** – *Bestzeiten* (schnellster fertiger Durchgang jedes Guides aus allen anderen Runs), *letzter Run* oder ein bestimmter Run aus dem Reiter Runs.
+**Ghost** – *Bestzeiten* (schnellster fertiger Durchgang jedes Guides aus deinen anderen Runs), *Bestzeiten inkl. Importe* (auch Runs von Freunden und foreverline.de), *letzter Run* oder ein bestimmter Run aus dem Reiter Runs.
 
 **Runs** – alle Runs aller Charaktere. Als Ghost wählen, als Text exportieren (Strg+C) und bei Freunden importieren, löschen.
+
+**foreverline.de** – Mit der Foreverline-App kommen deine Runs in die Bestenlisten auf foreverline.de, und Ghosts von dort landen im Spiel (Daten-Addon `ForeverlineData`). Teilen lässt sich abschalten, einzelne Runs auf privat stellen. Format für App und Server: [`docs/data-format.md`](docs/data-format.md).
 
 **Gruppe (mit Syncline)** – Karte im Syncline-Gruppenfenster und eigener Reiter: Guide, Zeit, Schritt, Abstand und EP/h jedes Mitglieds mit Paceline.
 

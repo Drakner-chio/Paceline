@@ -50,7 +50,7 @@ local function build()
     f:SetScript("OnEnter", function(self)
         local L = ns.L
         local _, kind = ns.Tracker.Ghost()
-        local name = kind == "best" and L.GHOST_BEST or kind == "last" and L.GHOST_LAST or L.GHOST
+        local name = kind == "best" and L.GHOST_BEST or kind == "top" and L.GHOST_TOP or kind == "last" and L.GHOST_LAST or L.GHOST
         T.ShowTip(self, { "Paceline", string.format(L.GHOST_SET, name), L.MINIMAP_TIP })
     end)
     f:SetScript("OnLeave", function() T.HideTip() end)

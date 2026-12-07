@@ -35,7 +35,7 @@ end
 
 -- A key that is the same in every client language when Syncline knows the
 -- guide (its GuideMap id), else "group\name".
-function R.Key(guide)
+function R.SynclineId(guide)
     local api = _G.SynclineAPI
     if type(api) == "table" then
         local mine = ns.Call(api.MyGuide)
@@ -43,7 +43,15 @@ function R.Key(guide)
             return tostring(mine.id)
         end
     end
+    return nil
+end
+
+function R.Raw(guide)
     return tostring(guide.group) .. "\\" .. tostring(guide.name)
+end
+
+function R.Key(guide)
+    return R.SynclineId(guide) or R.Raw(guide)
 end
 
 function R.Label(guide)
@@ -56,5 +64,7 @@ function R.State()
     local guide = R.CurrentGuide()
     if not guide then return nil end
     if R.DETOUR_GROUPS[tostring(guide.group)] then return { detour = true } end
-    return { key = R.Key(guide), label = R.Label(guide), step = R.StepIndex(), total = #guide.steps }
+    local gid = R.SynclineId(guide)
+    return { key = gid or R.Raw(guide), gid = gid, rxp = R.Raw(guide), label = R.Label(guide),
+             step = R.StepIndex(), total = #guide.steps }
 end

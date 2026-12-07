@@ -4,7 +4,7 @@
 ## Notes-deDE: Leveling-Splits pro RestedXP-Guide: fahr gegen deine Bestzeiten oder den Ghost eines Freundes, Abstand und EP/h live, Gruppentempo über Syncline.
 ## Author: Drakner-chio
 ## Version: @project-version@
-## OptionalDeps: RXPGuides, Syncline, Sideline
+## OptionalDeps: RXPGuides, Syncline, Sideline, ForeverlineData
 ## IconTexture: Interface\AddOns\Paceline\media\Logo
 ## SavedVariables: PacelineDB
 ## SavedVariablesPerCharacter: PacelineCharDB
@@ -23,6 +23,7 @@ Splits.lua
 Share.lua
 RXP.lua
 Tracker.lua
+Hub.lua
 Group.lua
 Widget.lua
 UI.lua

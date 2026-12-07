@@ -112,7 +112,21 @@ ns.defaults = {
     announceSplits = false,  -- chat line at every split
     look = "auto",
     ownLook = false,
+    share = true,            -- runs may go to foreverline.de (through the Foreverline app)
 }
+
+-- Data format of PacelineDB for the Foreverline app (docs/data-format.md).
+ns.FORMAT = 1
+
+local function randomId()
+    local chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+    local out = {}
+    for i = 1, 8 do
+        local k = math.random(1, #chars)
+        out[i] = chars:sub(k, k)
+    end
+    return table.concat(out)
+end
 
 function ns.InitDB()
     PacelineDB = type(PacelineDB) == "table" and PacelineDB or {}
@@ -123,6 +137,16 @@ function ns.InitDB()
         if ns.db[k] == nil then ns.db[k] = v end
     end
     ns.db.runs = type(ns.db.runs) == "table" and ns.db.runs or {}
+    -- one id per WoW account (all characters share this file): tells the
+    -- Foreverline app which runs are this account's own
+    if type(ns.db.account) ~= "string" or ns.db.account == "" then ns.db.account = randomId() end
+    ns.db.format = ns.FORMAT
+    ns.db.locale = ns.Str(ns.Call(_G.GetLocale)) or ns.db.locale
+    ns.db.addonVersion = ns.version
+    -- runs from before 0.2 were all made on this account
+    for _, run in pairs(ns.db.runs) do
+        if type(run) == "table" and not run.imported and not run.account then run.account = ns.db.account end
+    end
 end
 
 function ns.Opt(key)

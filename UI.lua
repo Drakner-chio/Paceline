@@ -104,8 +104,8 @@ local LIVE_COLS = { { 10, 250, "LEFT" }, { 262, 80, "RIGHT" }, { 346, 80, "RIGHT
 local function ghostName()
     local L = ns.L
     local ghost, kind = ns.Tracker.Ghost()
-    if kind == "best" then
-        return (ghost and #ghost.segs > 0) and L.GHOST_BEST or L.GHOST_NONE
+    if kind == "best" or kind == "top" then
+        return (ghost and #ghost.segs > 0) and (kind == "top" and L.GHOST_TOP or L.GHOST_BEST) or L.GHOST_NONE
     elseif kind == "last" then
         return ghost and string.format(L.GHOST_RUN, tostring(ghost.char), tostring(ghost.started or "")) or L.GHOST_NONE
     end
@@ -136,7 +136,7 @@ local function buildLive(page)
     page.ghost.tip = L.GHOST_TIP
     page.ghost:SetScript("OnClick", function()
         local mode = ns.Opt("ghost")
-        ns.db.ghost = mode == "best" and "last" or "best"
+        ns.db.ghost = mode == "best" and "top" or mode == "top" and "last" or "best"
         UI.Render()
     end)
 
@@ -282,7 +282,7 @@ local function buildRuns(page)
     page.list:SetPoint("TOPRIGHT", head, "BOTTOMRIGHT", 0, -2)
     page.list:SetHeight(17 * ROW_H)
 
-    page.race = T.FlatButton(page, L.AS_GHOST, 130, 24)
+    page.race = T.FlatButton(page, L.AS_GHOST, 120, 24)
     page.race:SetPoint("BOTTOMLEFT", 12, 10)
     page.race:SetScript("OnClick", function()
         if page.selected and page.selected ~= ns.char.run then
@@ -290,14 +290,24 @@ local function buildRuns(page)
             UI.Render()
         end
     end)
-    page.export = T.FlatButton(page, L.EXPORT, 90, 24)
+    page.export = T.FlatButton(page, L.EXPORT, 80, 24)
     page.export:SetPoint("LEFT", page.race, "RIGHT", 6, 0)
     page.export:SetScript("OnClick", function()
         local run = page.selected and ns.db.runs[page.selected]
         if run then Dialog(L.EXPORT, ns.Share.Export(run), L.EXPORT_HINT) end
     end)
-    page.delete = T.FlatButton(page, L.DELETE, 110, 24)
-    page.delete:SetPoint("LEFT", page.export, "RIGHT", 6, 0)
+    page.share = T.FlatButton(page, L.UNSHARE, 90, 24)
+    page.share:SetPoint("LEFT", page.export, "RIGHT", 6, 0)
+    page.share.tip = L.SHARE_TIP
+    page.share:SetScript("OnClick", function()
+        local run = page.selected and ns.db.runs[page.selected]
+        if run and not run.imported then
+            ns.Tracker.SetPrivate(run.id, not run.private)
+            UI.Render()
+        end
+    end)
+    page.delete = T.FlatButton(page, L.DELETE, 100, 24)
+    page.delete:SetPoint("LEFT", page.share, "RIGHT", 6, 0)
     page.delete:SetScript("OnClick", function(self)
         local id = page.selected
         if not id then return end
@@ -311,7 +321,7 @@ local function buildRuns(page)
         end
         UI.Render()
     end)
-    page.import = T.FlatButton(page, L.IMPORT, 90, 24)
+    page.import = T.FlatButton(page, L.IMPORT, 80, 24)
     page.import:SetPoint("BOTTOMRIGHT", -12, 10)
     page.import:SetScript("OnClick", function() UI.OpenImport() end)
 end
@@ -336,7 +346,10 @@ local function renderRuns(page)
         local name = classColor(run.class) .. tostring(run.char or "?") .. "|r"
         local tag
         if run.id == ns.char.run then tag = colored(L.RUN_CURRENT, C.accent)
+        elseif run.imported == ns.Hub.SOURCE then
+            tag = colored(run.rank and string.format(L.RUN_RANK, run.rank, run.board or L.RUN_FOREVERLINE) or L.RUN_FOREVERLINE, C.muted)
         elseif run.imported then tag = colored(L.RUN_IMPORTED, C.muted) end
+        if run.private then tag = (tag and tag .. " · " or "") .. colored(L.RUN_PRIVATE, C.muted) end
         if run.id == ghostId then tag = (tag and tag .. " · " or "") .. colored(L.GHOST, C.warn) end
         local lv = string.format(L.RUN_LEVELS, tostring(run.startLevel or "?"), tostring(run.level or "?"))
         local id = run.id
@@ -352,6 +365,8 @@ local function renderRuns(page)
     local sel = page.selected and ns.db.runs[page.selected]
     page.race:SetUsable(sel and page.selected ~= ns.char.run and true or false)
     page.export:SetUsable(sel and true or false)
+    page.share:SetUsable(sel and not sel.imported and true or false)
+    page.share:SetText(sel and sel.private and L.SHARE or L.UNSHARE)
     page.delete:SetUsable(sel and page.selected ~= ns.char.run and true or false)
     page.delete:SetText(page.delete.armed and page.delete.armed == page.selected and L.DELETE_CONFIRM or L.DELETE)
 end
