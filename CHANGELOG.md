@@ -2,28 +2,28 @@
 
 ## 0.2.0-beta1 – 2026-12-07
 
-Vorbereitung für **foreverline.de** (Bestenlisten im Browser, Ghosts von der Seite).
+Groundwork for **foreverline.de** (leaderboards in the browser, ghosts from the site).
 
-- **Daten für die Foreverline-App:** Account-ID (zufällig, wie bei Craftline), Sprache, Formatversion; Runs mit Volk, Fraktion, Spiel-Build, Start-/Endzeit; Abschnitte mit sprachunabhängiger Guide-ID (über Syncline), RestedXP-Name und Zeitpunkten. Format: `docs/data-format.md`.
-- **Teilen steuern:** Option „Runs auf foreverline.de teilen“ und im Reiter Runs einzelne Runs auf **privat** stellen.
-- **Ghosts von foreverline.de:** Paceline liest beim Login das Daten-Addon `ForeverlineData` (schreibt später die Foreverline-App) und zeigt diese Runs mit Rang und Bestenliste. Bis dahin: Export-Text von der Seite kopieren und `/pcl import`.
-- **Neuer Ghost „Bestzeiten inkl. Importe“:** „Bestzeiten“ nimmt jetzt nur noch deine eigenen Runs; importierte Runs (Freunde, foreverline.de) zählen in der neuen Auswahl.
-- Export-Text enthält zusätzlich Fraktion, Volk, „beendet“ und Sprache (ältere Texte gehen weiter).
+- **Data for the Foreverline app:** account ID (random, as in Craftline), language and format version; runs with race, faction, game build, start and end time; sections with a language-independent guide ID (via Syncline), the RestedXP name and timestamps. Format: `docs/data-format.md`.
+- **Control what you share:** new option "Share runs on foreverline.de", and single runs can be set to **private** in the Runs tab.
+- **Ghosts from foreverline.de:** at login Paceline reads the data addon `ForeverlineData` (to be written by the Foreverline app later) and shows those runs with rank and leaderboard. Until then: copy the export text from the site and use `/pcl import`.
+- **New ghost "Best times incl. imports":** "Best times" now only uses your own runs; imported runs (friends, foreverline.de) count in the new choice.
+- The export text also carries faction, race, "finished" and language (older texts still work).
 
 ## 0.1.0-beta2 – 2026-12-05
 
-- **Fehler behoben:** `RXP.lua:25: bad argument #2 (base out of range)` bei jedem Tick. RestedXP liefert beim Schritt mehr als einen Wert zurück; Paceline nahm den zweiten als Zahlenbasis. Dadurch lief die Uhr in beta1 gar nicht.
-- Ein Fehler in der Guide-Erkennung hält die Uhr nicht mehr an (der Fehler wird trotzdem gemeldet).
+- **Fixed:** `RXP.lua:25: bad argument #2 (base out of range)` on every tick. RestedXP returns more than one value for the step, and Paceline took the second one as the number base, so the clock never ran in beta1.
+- An error in guide detection no longer stops the clock (the error is still reported).
 
 ## 0.1.0 – 2026-12-04
 
-Erste Version.
+First version.
 
-- **Splits pro RestedXP-Guide:** Zeit, EP und EP/h je Guide; Sideline-Nebenquest-Guides zählen für den Haupt-Guide
-- **Ghost:** Bestzeiten, letzter Run oder ein bestimmter Run; Vergleich Schritt für Schritt innerhalb eines Guides
-- **Split-Timer** (klein, verschiebbar) und Fenster mit den Reitern Live, Runs und Gruppe
-- **Zeit pro Stufe**
-- **Export/Import** von Runs als Text, um gegen Freunde zu fahren
-- **Gruppe über Syncline:** Karte im Gruppenfenster, Stand aller Mitglieder mit Paceline
-- Uhr pausiert bei AFK, manueller Pause und Ladebildschirmen; Run endet auf Höchststufe
-- Look wie Syncline/Sideline (EllesmereUI, ElvUI, RestedXP-Theme), Minimap-Button, Addon-Menü, Einstellungsseite
+- **Splits per RestedXP guide:** time, XP and XP/h per guide; Sideline side-quest guides count towards the main guide
+- **Ghost:** best times, last run or a chosen run; step-by-step comparison within a guide
+- **Split timer** (small, movable) and a window with the tabs Live, Runs and Group
+- **Time per level**
+- **Export/import** of runs as text, to race against friends
+- **Group via Syncline:** a card in the group window with the progress of every member who has Paceline
+- The clock pauses when AFK, on manual pause and on loading screens; a run ends at max level
+- Same look as Syncline/Sideline (EllesmereUI, ElvUI, RestedXP theme), minimap button, addon compartment entry, settings page
