@@ -2,12 +2,8 @@
 
 ## 0.2.0-beta1 – 2026-12-07
 
-Groundwork for **foreverline.de** (leaderboards in the browser, ghosts from the site).
-
-- **Data for the Foreverline app:** account ID (random, as in Craftline), language and format version; runs with race, faction, game build, start and end time; sections with a language-independent guide ID (via Syncline), the RestedXP name and timestamps. Format: `docs/data-format.md`.
-- **Control what you share:** new option "Share runs on foreverline.de", and single runs can be set to **private** in the Runs tab.
-- **Ghosts from foreverline.de:** at login Paceline reads the data addon `ForeverlineData` (to be written by the Foreverline app later) and shows those runs with rank and leaderboard. Until then: copy the export text from the site and use `/pcl import`.
-- **New ghost "Best times incl. imports":** "Best times" now only uses your own runs; imported runs (friends, foreverline.de) count in the new choice.
+- Internal changes for our group's companion tools. Nothing changes for you in the game.
+- **New ghost "Best times incl. imports":** "Best times" now only uses your own runs; imported runs (from friends) count in the new choice.
 - The export text also carries faction, race, "finished" and language (older texts still work).
 
 ## 0.1.0-beta2 – 2026-12-05

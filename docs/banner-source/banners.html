@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: Grotesk; src: url("fonts/space-grotesk-latin-wght-normal.woff2"); font-weight: 300 700; }
+@font-face { font-family: Inter; src: url("fonts/inter-latin-wght-normal.woff2"); font-weight: 100 900; }
+:root {
+  --acc: #4fc3f7; --acc-hi: #8fdcff; --acc-dim: #123848; --ink: #eef0f4; --text: #b9bec8; --muted: #8a909b;
+  --faint: #5f6570; --line: #23262c; --edge: #30343b; --panel: #14171b; --field: #0b0d10;
+  --good: #5cd97a; --bad: #db5c5c; --warn: #f2b84d;
+  --shaman: #0070dd; --warrior: #c69b6d; --mage: #3fc7eb; --priest: #ffffff; --hunter: #aad372; --rogue: #fff468;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #08090b; font-family: Inter, sans-serif; color: var(--text); }
+.wrap { padding: 20px; display: flex; flex-direction: column; gap: 20px; width: 1240px; }
+.banner {
+  width: 1200px; height: 620px; position: relative; overflow: hidden; border-radius: 18px;
+  background: radial-gradient(ellipse at 76% 38%, #10303f 0%, #0d1a22 40%, #0b0c10 74%);
+}
+.banner::after { content: ""; position: absolute; inset: 0; border: 1px solid #1d3642; border-radius: 18px; pointer-events: none; }
+.card { height: 100%; padding: 44px 56px; display: grid; grid-template-columns: 430px 1fr; gap: 44px; position: relative; }
+.brand { position: absolute; top: 38px; left: 56px; display: flex; align-items: center; gap: 12px; }
+.brand img { width: 34px; height: 34px; }
+.brand span { font-family: Grotesk; font-weight: 700; font-size: 22px; color: var(--ink); letter-spacing: .2px; }
+.left { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding-top: 36px; }
+.pill { align-self: flex-start; color: var(--acc); background: rgba(79,195,247,.1); border: 1px solid rgba(79,195,247,.45);
+        border-radius: 999px; padding: 4px 14px; font-family: Grotesk; font-weight: 600; font-size: 13px;
+        letter-spacing: 1.4px; text-transform: uppercase; }
+h2 { margin: 0; font-family: Grotesk; font-weight: 700; font-size: 50px; line-height: 1.04; color: var(--ink); letter-spacing: -1px; }
+h2 em { font-style: normal; color: var(--acc); }
+.lead { margin: 0; font-size: 19px; line-height: 1.5; color: var(--text); }
+.lead b { color: var(--ink); }
+.foot { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.right { position: relative; display: flex; align-items: center; justify-content: center; }
+
+/* Syncline's own window look */
+.win { background: #0d0e11; border: 1px solid var(--edge); box-shadow: 0 24px 60px rgba(0,0,0,.65); font-size: 13px; color: var(--ink); }
+.win .head { height: 40px; background: #090a0c; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 9px; padding: 0 12px; }
+.win .head img { width: 20px; height: 20px; }
+.win .head b { font-family: Grotesk; font-size: 15px; color: var(--acc); }
+.win .head i { font-style: normal; color: #9aa0aa; font-size: 13px; }
+.win .head .x { margin-left: auto; color: var(--muted); font-size: 17px; }
+.win .body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.win .bar { display: flex; gap: 6px; padding: 0 12px 12px; }
+.btn { flex: 1; text-align: center; background: #1f2126; border: 1px solid #3d4048; color: var(--ink); font-size: 12px; padding: 5px 10px; white-space: nowrap; }
+.btn.p { background: var(--acc); border-color: var(--acc); color: #06141b; font-weight: 600; }
+.sec { background: var(--panel); border: 1px solid var(--line); padding: 10px 0 8px; position: relative; }
+.sec::before { content: ""; position: absolute; left: 0; top: 10px; width: 2px; height: 14px; background: var(--acc); }
+.sec .t { font-family: Grotesk; font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--muted); padding: 0 12px 8px 14px; }
+.guide { padding: 0 14px; font-size: 15px; color: var(--acc); font-weight: 600; }
+.stepl { padding: 4px 14px 2px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.stepl b { color: var(--ink); font-weight: 500; }
+.mrow { display: grid; grid-template-columns: 18px 128px 92px 1fr; align-items: center; height: 24px; padding: 0 12px 0 14px; font-size: 13px; white-space: nowrap; }
+.mrow:nth-child(odd) { background: rgba(255,255,255,.025); }
+.dot { width: 6px; height: 6px; display: inline-block; }
+.lead-tag { color: var(--faint); font-size: 11.5px; margin-left: 6px; }
+.g { color: var(--good); } .b { color: var(--bad); } .m { color: var(--muted); } .f { color: var(--faint); } .w { color: var(--warn); } .a { color: var(--acc); }
+.c-sha { color: var(--shaman); } .c-war { color: var(--warrior); } .c-mag { color: var(--mage); } .c-pri { color: var(--priest); } .c-hun { color: var(--hunter); } .c-rog { color: var(--rogue); }
+
+/* popups */
+.pop { width: 330px; background: rgba(10,12,16,.97); border: 1px solid #4a4f58; box-shadow: 0 18px 44px rgba(0,0,0,.65);
+       padding: 18px 18px 14px; text-align: center; font-size: 14px; line-height: 1.5; color: #ffd100; }
+.pop .q { color: #ffd100; }
+.pop .s { color: #fff; display: block; margin: 8px 0; }
+.pop .btns { display: flex; gap: 10px; justify-content: center; margin-top: 12px; }
+.pop .wb { background: linear-gradient(#8b1010, #4c0606); border: 1px solid #b8913a; color: #ffd100; font-size: 13px; padding: 4px 16px; min-width: 110px; }
+
+/* chat and chips */
+.chatbox { background: rgba(0,0,0,.45); border: 1px solid #22252b; padding: 12px 16px; font-size: 14px; line-height: 1.75; color: #e9e9e9; text-shadow: 0 1px 2px #000; }
+.chatbox img { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+.sl { color: var(--acc); } .y { color: #ffd100; }
+.chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; background: rgba(13,16,19,.92); border: 1px solid #2b3036;
+        padding: 8px 12px; font-size: 13px; color: var(--ink); box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+.chip b { color: var(--acc); font-weight: 600; }
+
+/* client tiles (banner 2) */
+.client { position: absolute; width: 300px; background: rgba(16,18,22,.95); border: 1px solid #2b2f37; padding: 12px 14px; box-shadow: 0 14px 34px rgba(0,0,0,.55); }
+.client .tag { position: absolute; right: 12px; top: 12px; font-size: 10px; letter-spacing: 1px; color: var(--acc); border: 1px solid rgba(79,195,247,.45); padding: 1px 6px; }
+.client .n { font-family: Grotesk; font-weight: 700; font-size: 16px; }
+.client .grp { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.client .gd { color: var(--ink); font-size: 14px; font-weight: 600; margin-top: 2px; }
+.client .st { color: var(--faint); font-size: 12px; margin-top: 6px; }
+.idbox { position: absolute; background: var(--acc-dim); border: 1px solid var(--acc); color: var(--acc-hi); font-family: ui-monospace, Menlo, monospace;
+         font-size: 12px; padding: 6px 10px; box-shadow: 0 0 24px rgba(79,195,247,.25); }
+
+/* settings (banner 5) */
+.sw { display: flex; align-items: center; gap: 10px; padding: 5px 14px; font-size: 13px; color: var(--ink); }
+.tog { width: 28px; height: 14px; background: var(--acc); position: relative; flex: none; }
+.tog::after { content: ""; position: absolute; right: 2px; top: 2px; width: 10px; height: 10px; background: #06141b; }
+.tog.off { background: #2a2d33; } .tog.off::after { left: 2px; right: auto; background: #8a909b; }
+.choice { display: flex; gap: 0; margin: 4px 14px 6px; }
+.choice span { flex: 1; text-align: center; font-size: 12px; padding: 4px 0; border: 1px solid #3d4048; color: var(--muted); }
+.choice span.on { background: var(--acc); border-color: var(--acc); color: #06141b; font-weight: 600; }
+.mm { position: absolute; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #3b5a3a, #1e2f1d 60%, #121a12);
+      border: 3px solid #6b5a33; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.mmbtn { position: absolute; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #b8913a; background: #0d0e11; display: flex; align-items: center; justify-content: center; }
+.mmbtn img { width: 22px; height: 22px; }
+.tt { position: absolute; width: 240px; background: rgba(8,10,14,.95); border: 1px solid #3a3f48; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: var(--ink); box-shadow: 0 14px 34px rgba(0,0,0,.55); }
+.tt .r { display: flex; justify-content: space-between; } .tt .r span:first-child { color: var(--muted); }
+
+/* new window parts (0.14+) */
+.win .head .view { margin-left:auto; font-size:11.5px; color:var(--ink); background:#1f2126; border:1px solid #3d4048; padding:2px 9px; }
+.win .head .view + .x { margin-left:8px; }
+.sec .role { position:absolute; right:12px; top:10px; font-family:Grotesk; font-size:10px; letter-spacing:1.3px; color:var(--faint); }
+.pline { display:flex; align-items:center; gap:10px; padding:10px 14px 2px; }
+.pbar { position:relative; flex:1; height:6px; background:#23262c; }
+.pbar .fill { position:absolute; left:0; top:0; bottom:0; background:#1d5a73; }
+.pbar .mk { position:absolute; top:-2px; width:2px; height:10px; }
+.pbar .mk.ld { width:3px; height:14px; top:-4px; background:#fff; }
+.pct { font-size:11px; color:var(--muted); width:30px; text-align:right; }
+.mhead { display:grid; grid-template-columns: 18px 128px 92px 1fr; padding:0 12px 4px 14px; font-family:Grotesk; font-size:9.5px; letter-spacing:1.2px; color:var(--faint); text-transform:uppercase; }
+.mrow.me { background: rgba(29,90,115,.28) !important; }
+.mrow .cls { border-left:2px solid; padding-left:6px; margin-left:-8px; }
+.crown { vertical-align:-1px; margin-left:5px; }
+.qrow { display:grid; grid-template-columns: 150px 1fr; align-items:center; min-height:24px; padding:0 14px; font-size:12.5px; white-space:nowrap; }
+.qrow > span:first-child { overflow:hidden; text-overflow:ellipsis; }
+.chips { padding:2px 14px 6px; font-size:13px; line-height:1.6; }
+.chips .d { margin-right:3px; }
+.iss { padding:2px 14px; font-size:12.5px; }
+.sign { color:var(--faint); margin-left:6px; font-family:Inter; letter-spacing:0; }
+
+/* RestedXP guide window mock (banner 4): stock or skinned */
+.gw { position:absolute; width:290px; font-family:Inter; }
+.gw .zone { display:flex; align-items:baseline; gap:8px; padding:0 2px 8px; border-bottom:1px solid rgba(255,255,255,.55);
+            font-family:Grotesk; font-weight:700; font-size:21px; color:#fff; text-shadow:0 1px 2px #000; }
+.gw .zone span { margin-left:auto; font-family:Inter; font-weight:600; font-size:13px; color:#fff; }
+.gw .zone span i { font-style:normal; color:#4fc3f7; }
+.gw .gcard { margin-top:10px; background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.07); padding:10px 14px 12px; }
+.gw .gcard .lab { font-family:Grotesk; font-weight:700; font-size:11px; letter-spacing:.8px; color:#e8a33d; margin-bottom:6px; }
+.gw .gcard .ins { font-weight:700; font-size:14px; line-height:1.35; color:#fff; }
+.gw .gcard .ins .y { color:#ffd100; } .gw .gcard .ins .gr { color:#3cff4b; }
+.gw .list { margin-top:10px; font-size:12.5px; line-height:1.7; color:#c9c9c9; }
+.gw .list div { display:flex; gap:12px; } .gw .list b { color:#888; font-weight:500; width:14px; }
+.strip { position:absolute; background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.07); padding:7px 10px 8px; font-size:12px; color:#eee; line-height:1.55; }
+.strip .sh { display:flex; align-items:center; gap:8px; font-family:Grotesk; font-weight:700; font-size:11px; letter-spacing:.8px; color:#e8a33d; margin-bottom:3px; }
+.strip .sh i { font-style:normal; font-family:Inter; font-weight:400; letter-spacing:0; color:#7a808a; font-size:11px; }
+.strip .sh .cog { margin-left:auto; color:#8a909b; font-size:12px; letter-spacing:0; }
+.strip .bt { display:flex; gap:4px; margin-top:6px; }
+.strip .bt span { flex:1; text-align:center; font-size:11px; padding:2px 0; border:1px solid #3d4048; background:#1f2126; color:#eee; }
+.strip .bt span.p { color:#06141b; font-weight:600; }
+.sk { position:absolute; font-family:Grotesk; font-size:10px; letter-spacing:1.3px; text-transform:uppercase; color:var(--muted); }
+.dock-arrow { position:absolute; font-size:11px; color:var(--acc); font-family:Grotesk; letter-spacing:1px; }
+
+/* small floating panel (banner 5) */
+.panel { position:absolute; background:#0b0d10; border:1px solid #3a3f48; box-shadow:0 18px 40px rgba(0,0,0,.6); padding:10px 0 8px; }
+.panel .t { font-family:Grotesk; font-size:10.5px; letter-spacing:1.3px; color:var(--muted); padding:0 14px 6px; text-transform:uppercase; }
+
+/* Paceline parts */
+.tabs { display:flex; gap:4px; padding:10px 12px 0; }
+.tabs span { flex:1; text-align:center; background:#1f2126; border:1px solid #3d4048; color:var(--ink); font-size:11.5px; padding:4px 0; }
+.tabs span.on { background:var(--acc); border-color:var(--acc); color:#06141b; font-weight:600; }
+.sp { display:grid; grid-template-columns: 1fr 74px 64px 74px; align-items:center; height:26px; padding:0 14px; font-size:12.5px; white-space:nowrap; }
+.sp:nth-child(odd) { background:rgba(255,255,255,.025); }
+.sp.h { height:22px; background:none !important; font-family:Grotesk; font-size:9.5px; letter-spacing:1.2px; color:var(--faint); text-transform:uppercase; }
+.sp span:not(:first-child) { text-align:right; font-variant-numeric: tabular-nums; }
+.sp.cur { background: rgba(79,195,247,.12) !important; box-shadow: inset 3px 0 0 var(--acc); }
+.gold { color:#ffd100; }
+.kv2 { display:flex; justify-content:space-between; padding:8px 14px 4px; font-size:12.5px; color:var(--muted); }
+.kv2 b { color:var(--ink); font-weight:600; font-variant-numeric: tabular-nums; }
+.timer { width:250px; background:rgba(9,10,12,.94); border:1px solid var(--edge); box-shadow:0 20px 50px rgba(0,0,0,.6); padding:10px 12px 11px; font-variant-numeric: tabular-nums; }
+.timer .g { font-size:11.5px; }
+.timer .big { font-family:Grotesk; font-size:30px; font-weight:700; color:var(--ink); line-height:1.1; margin-top:2px; }
+.timer .d { font-family:Grotesk; font-size:17px; font-weight:700; }
+.timer .row2 { display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:4px; }
+.run { padding:7px 14px; border-bottom:1px solid #16181c; }
+.run .n { font-size:13px; color:var(--ink); display:flex; align-items:center; gap:8px; }
+.run .i { font-size:11.5px; color:var(--muted); margin-top:2px; }
+.run .b { display:flex; gap:5px; margin-top:6px; }
+.run .b span { font-size:11px; padding:2px 8px; border:1px solid #3d4048; background:#1f2126; color:var(--ink); }
+.run .b span.p { background:var(--acc); border-color:var(--acc); color:#06141b; font-weight:600; }
+.tag { font-size:10px; padding:1px 6px; border:1px solid #3d4048; color:var(--muted); }
+.run.on { background:#15181c; box-shadow: inset 3px 0 0 var(--acc); }
+.lvl { display:grid; grid-template-columns: 34px 1fr 58px; gap:8px; align-items:center; height:20px; padding:0 14px; font-size:12px; }
+.lvl .t { height:9px; background:#1b1d22; position:relative; }
+.lvl .t b { position:absolute; left:0; top:0; bottom:0; background:var(--acc); opacity:.85; }
+.lvl .t i { position:absolute; top:-3px; bottom:-3px; width:2px; background:#fff; opacity:.7; }
+.lvl span:last-child { text-align:right; color:var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+<body>
+<div class="wrap">
+<section class="banner" id="b1"><div class="card" style="grid-template-columns: 400px 1fr;">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Paceline</span></div>
+  <div class="left">
+    <div class="pill">Leveling splits</div>
+    <h2>Level like<br>a <em>speedrun.</em></h2>
+    <p class="lead">Every <b>RestedXP guide</b> becomes a split with its own time, XP and XP per hour. Race a ghost live – <b class="g">ahead in green</b>, <b class="b">behind in red</b>, <b class="gold">gold</b> for a new best segment.</p>
+    <p class="foot">Compared step by step inside a guide · the clock stops when you're AFK</p>
+  </div>
+  <div class="right" style="justify-content:flex-start; align-items:flex-start; padding-top:40px">
+    <div class="win" style="width:470px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Paceline</b><i>Live</i><span class="x">×</span></div>
+      <div class="tabs"><span class="on">Live</span><span>Runs</span><span>Group</span></div>
+      <div class="kv2"><span>Ghost: <b>best segments</b></span><span>XP/h <b>21,480</b></span></div>
+      <div style="padding-bottom:10px"><div class="sp h"><span>Guide</span><span>Time</span><span>+/−</span><span>Total</span></div>
+<div class="sp"><span>1-6 Durotar</span><span>22:41</span><span class="g">−1:05</span><span>22:41</span></div>
+<div class="sp"><span>6-10 Durotar</span><span>41:17</span><span class="gold">−2:48</span><span>1:03:58</span></div>
+<div class="sp"><span>10-13 The Barrens</span><span>48:02</span><span class="b">+0:39</span><span>1:52:00</span></div>
+<div class="sp"><span>13-16 The Barrens</span><span>51:33</span><span class="g">−0:12</span><span>2:43:33</span></div>
+<div class="sp"><span>16-18 Stonetalon</span><span>39:50</span><span class="gold">−1:31</span><span>3:23:23</span></div>
+<div class="sp cur"><span>18-20 The Barrens</span><span>17:09</span><span class="g">−0:44</span><span>3:40:32</span></div></div>
+    </div>
+    <div class="timer" style="position:absolute; right:-10px; bottom:6px">
+      <div class="g" style="color:var(--acc)">18-20 The Barrens · Step 34/71</div>
+      <div style="display:flex; align-items:baseline; justify-content:space-between"><span class="big">17:09</span><span class="d g">−0:44</span></div>
+      <div class="row2"><span>Run 3:40:32</span><span>21,480 XP/h</span></div>
+    </div>
+  </div>
+</div></section>
+<section class="banner" id="b2"><div class="card" style="grid-template-columns: 400px 1fr;">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Paceline</span></div>
+  <div class="left">
+    <div class="pill">Ghosts</div>
+    <h2>Race your best.<br><em>Or a friend.</em></h2>
+    <p class="lead">Your ghost is your <b>best segments</b>, your <b>last run</b> or any single run. Export a run as one line of text, send it to a friend – they import it and race you.</p>
+    <p class="foot">Works across game languages when Syncline knows the guide · /pcl import</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:520px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Paceline</b><i>Runs</i><span class="x">×</span></div>
+      <div class="tabs"><span>Live</span><span class="on">Runs</span><span>Group</span></div>
+      <div style="padding:8px 0 4px">
+        <div class="run"><div class="n">Drakner · Orc Warrior <span class="tag">current</span></div><div class="i">Level 1–19 · 3:40:32</div></div>
+        <div class="run on"><div class="n">Thrall · Orc Shaman <span class="tag">imported</span></div><div class="i">Level 1–20 · 3:52:10</div>
+          <div class="b"><span class="p">Race this</span><span>Export</span><span>Delete</span></div></div>
+        <div class="run"><div class="n">Drakner · Orc Warrior</div><div class="i">Level 1–20 · 4:05:44</div>
+          <div class="b"><span>Race this</span><span>Export</span><span>Delete</span></div></div>
+      </div>
+      <div class="bar" style="padding-top:8px"><span class="btn p">Import</span><span class="btn">New run</span><span style="flex:1.2"></span></div>
+    </div>
+    <div class="chip" style="position:absolute; right:-10px; bottom:30px"><img src="../../media/icon-400.png" style="width:16px;height:16px"> Ghost: <b>Thrall (3:52:10)</b></div>
+  </div>
+</div></section>
+<section class="banner" id="b3"><div class="card" style="grid-template-columns: 400px 1fr;">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Paceline</span></div>
+  <div class="left">
+    <div class="pill">With Syncline</div>
+    <h2>The whole group.<br><em>One race.</em></h2>
+    <p class="lead">With <b>Syncline</b>, Paceline gets a card in the group window and a tab of its own: everyone's guide, time, step, delta and XP per hour.</p>
+    <p class="foot">Sideline's side quest guides count for the main guide</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:520px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Paceline</b><i>Group</i><span class="x">×</span></div>
+      <div class="tabs"><span>Live</span><span>Runs</span><span class="on">Group</span></div>
+      <div style="padding:10px 0 12px">
+        <div class="sp h" style="grid-template-columns: 1.1fr 1.3fr 60px 62px"><span>Player</span><span style="text-align:left">Guide</span><span>+/−</span><span>XP/h</span></div>
+        <div class="sp" style="grid-template-columns: 1.1fr 1.3fr 60px 62px"><span class="c-war">Drakner</span><span style="text-align:left">18-20 The Barrens <span class="f">34/71</span></span><span class="g">−0:44</span><span>21.4k</span></div>
+        <div class="sp" style="grid-template-columns: 1.1fr 1.3fr 60px 62px"><span class="c-sha">Thrall</span><span style="text-align:left">18-20 The Barrens <span class="f">34/71</span></span><span class="b">+0:21</span><span>20.9k</span></div>
+        <div class="sp" style="grid-template-columns: 1.1fr 1.3fr 60px 62px"><span class="c-mag">Jaina</span><span style="text-align:left">18-20 The Barrens <span class="f">33/71</span></span><span class="g">−1:02</span><span>19.7k</span></div>
+        <div class="sp" style="grid-template-columns: 1.1fr 1.3fr 60px 62px"><span class="c-pri">Anduin</span><span style="text-align:left" class="m">Paused (AFK)</span><span class="f">–</span><span class="f">–</span></div>
+      </div>
+    </div>
+    <div class="win" style="width:300px; position:absolute; right:-10px; bottom:24px">
+      <div class="head" style="height:32px"><img src="syncline.png"><b style="font-size:13px">Syncline</b><i>Group</i><span class="x">×</span></div>
+      <div class="body" style="padding:8px"><div class="sec" style="padding-bottom:6px"><div class="t">Paceline</div>
+        <div class="qrow" style="grid-template-columns:1fr auto"><span class="c-war">Drakner</span><span class="g">−0:44</span></div>
+        <div class="qrow" style="grid-template-columns:1fr auto"><span class="c-sha">Thrall</span><span class="b">+0:21</span></div>
+      </div></div>
+    </div>
+  </div>
+</div></section>
+<section class="banner" id="b4"><div class="card" style="grid-template-columns: 400px 1fr;">
+  <div class="brand"><img src="../../media/icon-400.png"><span>Paceline</span></div>
+  <div class="left">
+    <div class="pill">Fair clock</div>
+    <h2>Every level.<br><em>Every second.</em></h2>
+    <p class="lead">Time per level for the whole run. The clock only counts while you play – it stops when you're <b>AFK</b>, on <b>pause</b> and during loading screens. The run ends at max level.</p>
+    <p class="foot">Without RestedXP only levels are timed · same look as Syncline and Sideline, EllesmereUI, ElvUI or RestedXP</p>
+  </div>
+  <div class="right">
+    <div class="win" style="width:460px">
+      <div class="head"><img src="../../media/icon-400.png"><b>Paceline</b><i>Live</i><span class="x">×</span></div>
+      <div class="body" style="gap:8px">
+        <div class="sec" style="padding-bottom:10px"><div class="t">Time per level</div><div class="lvl"><span class="f">10</span><div class="t"><b style="width:42%"></b><i style="left:45%"></i></div><span>7:02</span></div><div class="lvl"><span class="f">11</span><div class="t"><b style="width:50%"></b><i style="left:48%"></i></div><span>8:15</span></div><div class="lvl"><span class="f">12</span><div class="t"><b style="width:58%"></b><i style="left:61%"></i></div><span>9:41</span></div><div class="lvl"><span class="f">13</span><div class="t"><b style="width:62%"></b><i style="left:60%"></i></div><span>10:20</span></div><div class="lvl"><span class="f">14</span><div class="t"><b style="width:71%"></b><i style="left:75%"></i></div><span>11:48</span></div><div class="lvl"><span class="f">15</span><div class="t"><b style="width:72%"></b><i style="left:76%"></i></div><span>12:05</span></div><div class="lvl"><span class="f">16</span><div class="t"><b style="width:81%"></b><i style="left:79%"></i></div><span>13:30</span></div><div class="lvl"><span class="f">17</span><div class="t"><b style="width:84%"></b><i style="left:90%"></i></div><span>14:02</span></div><div class="lvl"><span class="f">18</span><div class="t"><b style="width:94%"></b><i style="left:92%"></i></div><span>15:40</span></div>
+          <div style="padding:8px 14px 0; font-size:11px; color:var(--faint)"><span style="display:inline-block;width:2px;height:9px;background:#fff;opacity:.7;margin-right:6px;vertical-align:-1px"></span>ghost</div>
+        </div>
+      </div>
+    </div>
+    <div class="timer" style="position:absolute; right:-14px; bottom:14px">
+      <div class="g w">Paused (AFK)</div>
+      <div style="display:flex; align-items:baseline; justify-content:space-between"><span class="big" style="color:var(--muted)">17:09</span><span class="d g">−0:44</span></div>
+      <div class="row2"><span>Run 3:40:32</span><span>Resume</span></div>
+    </div>
+  </div>
+</div></section>
+</div>
+</body>
+</html>
