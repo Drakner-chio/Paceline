@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-beta2 – 2026-12-21
+
+- The tooltip in the Runs tab says "XP" on English clients (it said "EP").
+- Smaller wording fixes in the German texts.
+
 ## 0.2.0-beta1 – 2026-12-07
 
 - Internal changes for our group's companion tools. Nothing changes for you in the game.

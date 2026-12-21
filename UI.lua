@@ -358,7 +358,7 @@ local function renderRuns(page)
             selected = page.selected == id,
             onClick = function() page.selected = id; page.delete.armed = nil; UI.Render() end,
             tip = { tostring(run.char or "?") .. (run.realm and run.realm ~= "" and ("-" .. run.realm) or ""),
-                string.format("%d %s · %s EP", #(run.segs or {}), L.COL_GUIDE, ns.FormatNumber(run.xp or 0)) },
+                string.format("%d %s · %s %s", #(run.segs or {}), L.COL_GUIDE, ns.FormatNumber(run.xp or 0), L.XP) },
         }
     end
     page.list:SetData(items, true)
