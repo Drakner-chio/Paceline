@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-beta3 – 2026-12-24
+
+- The addon now shows up in its own category in the AddOn list, together with the author's other addons.
+
 ## 0.2.0-beta2 – 2026-12-21
 
 - The tooltip in the Runs tab says "XP" on English clients (it said "EP").

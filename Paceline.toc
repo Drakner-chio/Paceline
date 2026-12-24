@@ -1,5 +1,6 @@
 ## Interface: 16001
 ## Title: |cff4fc3f7Paceline|r
+## Category: Foreverline
 ## Notes: Leveling splits per RestedXP guide: race your best times or a friend's ghost, live time delta and XP/h, group pace through Syncline.
 ## Notes-deDE: Leveling-Splits pro RestedXP-Guide: tritt gegen deine Bestzeiten oder den Ghost eines Freundes an, Abstand und EP/h live, Gruppentempo über Syncline.
 ## Author: Drakner-chio
